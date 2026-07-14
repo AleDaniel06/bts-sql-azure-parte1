@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capítulo 4 - Desarrollo 💜</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================================
+                   RESET Y BASE
+                   ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0f0e17;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* ============================================================
+                   ANIMACIONES
+                   ============================================================ */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% center;
+            }
+            100% {
+                background-position: 200% center;
+            }
+        }
+
+        @keyframes floatGlow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(206, 147, 216, 0.15);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(206, 147, 216, 0.3);
+            }
+        }
+
+        @keyframes floatGif {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate {
+            animation: fadeInUp 0.7s ease forwards;
+            opacity: 0;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+        .delay-6 { animation-delay: 0.6s; }
+        .delay-7 { animation-delay: 0.7s; }
+        .delay-8 { animation-delay: 0.8s; }
+
+        /* ============================================================
+                   HEADER - ESTILO JIMIN (Lila)
+                   ============================================================ */
+        .header {
+            background: linear-gradient(145deg, #1a1a2a, #1a1520, #1a0f1f);
+            border-radius: 28px;
+            padding: 32px 38px;
+            margin-bottom: 35px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(206, 147, 216, 0.12);
+            animation: floatGlow 4s ease-in-out infinite;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 70% 30%, rgba(206, 147, 216, 0.06), transparent 60%);
+            pointer-events: none;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #CE93D8, #AB47BC, #CE93D8);
+            background-size: 300% auto;
+            animation: shimmer 4s linear infinite;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-left {
+            flex: 1;
+        }
+
+        .header-left .badge {
+            display: inline-block;
+            background: rgba(206, 147, 216, 0.12);
+            color: #CE93D8;
+            font-weight: 700;
+            font-size: 0.65rem;
+            padding: 4px 16px;
+            border-radius: 20px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border: 1px solid rgba(206, 147, 216, 0.1);
+            margin-bottom: 10px;
+        }
+
+        .header-left h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.1;
+            margin-bottom: 4px;
+        }
+
+        .header-left h1 .highlight {
+            background: linear-gradient(135deg, #CE93D8, #AB47BC);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-left .subtitle {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 1rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .header-left .member-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 5px 16px 5px 12px;
+            border-radius: 30px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-left .member-tag .emoji {
+            font-size: 1rem;
+        }
+        .header-left .member-tag .role {
+            color: #CE93D8;
+            font-weight: 400;
+        }
+
+        .header-left .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .header-left .nav-buttons a {
+            text-decoration: none;
+            padding: 8px 24px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-left .nav-buttons a:hover {
+            background: #CE93D8;
+            color: #0f0e17;
+            border-color: #CE93D8;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(206, 147, 216, 0.3);
+        }
+
+        .header-left .nav-buttons a.primary {
+            background: linear-gradient(135deg, #CE93D8, #AB47BC);
+            color: white;
+            border: none;
+        }
+
+        .header-left .nav-buttons a.primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(171, 71, 188, 0.4);
+        }
+
+        /* ============================================================
+                   HEADER RIGHT - GIF + BADGES
+                   ============================================================ */
+        .header-right {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .header-right .gif-container {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid rgba(206, 147, 216, 0.2);
+            animation: floatGif 4s ease-in-out infinite;
+            box-shadow: 0 8px 30px rgba(206, 147, 216, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            transition: all 0.4s ease;
+        }
+
+        .header-right .gif-container:hover {
+            transform: scale(1.08);
+            border-color: #CE93D8;
+            box-shadow: 0 8px 40px rgba(206, 147, 216, 0.3);
+        }
+
+        .header-right .gif-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .header-right .gif-label {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.55rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .header-right .badges-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .header-right .badge-tag {
+            background: rgba(206, 147, 216, 0.08);
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.6rem;
+            font-weight: 600;
+            padding: 3px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            letter-spacing: 0.5px;
+        }
+
+        .header-right .badge-tag.highlight {
+            background: rgba(206, 147, 216, 0.15);
+            color: #CE93D8;
+            border-color: rgba(206, 147, 216, 0.15);
+        }
+
+        .header-right .renewable {
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 0.5rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 850px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            .header-left {
+                text-align: center;
+            }
+            .header-left .nav-buttons {
+                justify-content: center;
+            }
+            .header-left h1 {
+                font-size: 1.8rem;
+            }
+            .header-right .gif-container {
+                width: 110px;
+                height: 110px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .header {
+                padding: 22px 16px;
+            }
+            .header-left h1 {
+                font-size: 1.4rem;
+            }
+            .header-right .gif-container {
+                width: 90px;
+                height: 90px;
+            }
+            .header-left .nav-buttons a {
+                padding: 6px 16px;
+                font-size: 0.7rem;
+            }
+            .header-right .badge-tag {
+                font-size: 0.5rem;
+                padding: 2px 10px;
+            }
+        }
+
+        /* ============================================================
+                   RESUMEN
+                   ============================================================ */
+        .summary-section {
+            margin-bottom: 35px;
+        }
+
+        .summary-section .section-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .summary-section .section-header .icon {
+            font-size: 2rem;
+        }
+
+        .summary-section .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fffffe;
+        }
+
+        .summary-section .section-header h2 span {
+            background: linear-gradient(135deg, #CE93D8, #AB47BC);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 18px 22px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.4s ease;
+            cursor: default;
+            backdrop-filter: blur(10px);
+        }
+
+        .summary-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(6px);
+            border-color: rgba(206, 147, 216, 0.3);
+        }
+
+        .summary-card .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .summary-card .card-header .emoji {
+            font-size: 1.3rem;
+        }
+
+        .summary-card .card-header strong {
+            color: #fffffe;
+            font-size: 0.95rem;
+        }
+
+        .summary-card p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.88rem;
+            line-height: 1.7;
+            padding-left: 34px;
+        }
+
+        .summary-card p .highlight {
+            color: #CE93D8;
+            font-weight: 600;
+        }
+
+        @media (max-width: 700px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============================================================
+                   SUBTEMAS
+                   ============================================================ */
+        .subtopics-section {
+            margin-bottom: 35px;
+        }
+
+        .subtopics-section .section-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .subtopics-section .section-header .icon {
+            font-size: 2rem;
+        }
+
+        .subtopics-section .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fffffe;
+        }
+
+        .subtopics-section .section-header h2 span {
+            background: linear-gradient(135deg, #CE93D8, #AB47BC);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtopics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .subtopic-card {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+        }
+
+        .subtopic-card:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(206, 147, 216, 0.25);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtopic-card .card-header {
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            user-select: none;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .subtopic-card .card-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20px;
+            right: 20px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .subtopic-card .card-header .icon {
+            font-size: 1.6rem;
+            flex-shrink: 0;
+        }
+
+        .subtopic-card .card-header h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fffffe;
+            flex: 1;
+        }
+
+        .subtopic-card .card-header .arrow {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.8rem;
+            transition: all 0.4s ease;
+            flex-shrink: 0;
+        }
+
+        .subtopic-card.active .card-header .arrow {
+            transform: rotate(180deg);
+            color: #CE93D8;
+        }
+
+        .subtopic-card .card-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), padding 0.3s ease;
+            padding: 0 22px;
+        }
+
+        .subtopic-card.active .card-body {
+            max-height: 400px;
+            padding: 0 22px 20px 22px;
+        }
+
+        .subtopic-card .card-body p {
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 0.88rem;
+            line-height: 1.9;
+            animation: slideDown 0.4s ease;
+        }
+
+        .subtopic-card .card-body .tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .subtopic-card .card-body .tags span {
+            background: rgba(206, 147, 216, 0.1);
+            color: #CE93D8;
+            font-size: 0.6rem;
+            font-weight: 600;
+            padding: 2px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(206, 147, 216, 0.08);
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 700px) {
+            .subtopics-grid {
+                grid-template-columns: 1fr;
+            }
+            .subtopic-card .card-header {
+                padding: 14px 16px;
+            }
+            .subtopic-card .card-body {
+                padding: 0 16px;
+            }
+            .subtopic-card.active .card-body {
+                padding: 0 16px 16px 16px;
+            }
+        }
+
+        /* ============================================================
+                   CUESTIONARIO
+                   ============================================================ */
+        .quiz-section {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 24px;
+            padding: 30px 34px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(10px);
+            margin-top: 10px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .quiz-header h2 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #fffffe;
+        }
+
+        .quiz-header h2 span {
+            background: linear-gradient(135deg, #CE93D8, #AB47BC);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .quiz-header .badge-quiz {
+            background: rgba(206, 147, 216, 0.1);
+            color: #CE93D8;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border: 1px solid rgba(206, 147, 216, 0.08);
+        }
+
+        .quiz-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .quiz-stats .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.8rem;
+        }
+
+        .quiz-stats .stat-item .num {
+            color: #fffffe;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .quiz-progress {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+        }
+
+        .quiz-progress .bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 4px;
+            overflow: hidden;
+            min-width: 60px;
+        }
+
+        .quiz-progress .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #CE93D8, #AB47BC);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .question {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.4s ease;
+        }
+
+        .question:hover {
+            border-color: rgba(206, 147, 216, 0.15);
+        }
+
+        .question.correct {
+            border-color: rgba(76, 175, 80, 0.4);
+            background: rgba(76, 175, 80, 0.06);
+        }
+
+        .question.incorrect {
+            border-color: rgba(244, 67, 54, 0.4);
+            background: rgba(244, 67, 54, 0.06);
+        }
+
+        .question .q-text {
+            font-weight: 600;
+            color: #fffffe;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question .q-text .num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(206, 147, 216, 0.12);
+            color: #CE93D8;
+            font-size: 0.7rem;
+            font-weight: 700;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(206, 147, 216, 0.1);
+            flex-shrink: 0;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .options button {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 10px 16px;
+            text-align: left;
+            font-size: 0.85rem;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: rgba(255, 255, 255, 0.7);
+            position: relative;
+        }
+
+        .options button .letter {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.06);
+            color: rgba(255, 255, 255, 0.3);
+            font-weight: 700;
+            font-size: 0.65rem;
+            width: 22px;
+            height: 22px;
+            line-height: 22px;
+            text-align: center;
+            border-radius: 50%;
+            margin-right: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .options button:hover:not(:disabled) {
+            background: rgba(206, 147, 216, 0.08);
+            border-color: rgba(206, 147, 216, 0.25);
+            transform: translateX(4px);
+        }
+
+        .options button:hover:not(:disabled) .letter {
+            background: rgba(206, 147, 216, 0.2);
+            color: #CE93D8;
+        }
+
+        .options button.selected-correct {
+            background: rgba(76, 175, 80, 0.12);
+            border-color: #4CAF50;
+            color: #81C784;
+        }
+
+        .options button.selected-correct .letter {
+            background: rgba(76, 175, 80, 0.2);
+            color: #81C784;
+        }
+
+        .options button.selected-incorrect {
+            background: rgba(244, 67, 54, 0.12);
+            border-color: #F44336;
+            color: #EF9A9A;
+        }
+
+        .options button.selected-incorrect .letter {
+            background: rgba(244, 67, 54, 0.2);
+            color: #EF9A9A;
+        }
+
+        .options button:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 10px;
+            display: inline-block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .feedback.correct {
+            color: #81C784;
+            background: rgba(76, 175, 80, 0.08);
+        }
+
+        .feedback.incorrect {
+            color: #EF9A9A;
+            background: rgba(244, 67, 54, 0.08);
+        }
+
+        @media (max-width: 650px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            .quiz-section {
+                padding: 20px 16px;
+            }
+            .question {
+                padding: 16px 18px;
+            }
+            .quiz-stats {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+        }
+
+        /* ============================================================
+                   RESULTADO
+                   ============================================================ */
+        .result-box {
+            text-align: center;
+            padding: 35px 25px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .result-box .score {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #fffffe;
+        }
+
+        .result-box .score span {
+            background: linear-gradient(135deg, #CE93D8, #AB47BC);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .result-box .message {
+            font-size: 1.1rem;
+            margin: 8px 0 16px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .result-box .stars {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #CE93D8, #AB47BC);
+            color: white;
+            border: none;
+            padding: 10px 32px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(171, 71, 188, 0.4);
+        }
+
+        /* ============================================================
+                   FOOTER
+                   ============================================================ */
+        .footer {
+            text-align: center;
+            margin-top: 45px;
+            padding: 24px 20px 18px;
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .footer strong {
+            color: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ============================================================
+        HEADER - JIMIN
+        ============================================================ -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <span class="badge">💜 Capítulo 4</span>
+                    <h1><span class="highlight">Desarrollo</span> en Base de Datos<br>de SQL Azure</h1>
+                    <div class="subtitle">Compatibilidad, herramientas y buenas prácticas</div>
+
+                    <div class="member-tag">
+                        <span class="emoji">🐥</span>
+                        <span>JIMIN — <span class="role">Desarrollo</span></span>
+                    </div>
+
+                    <div class="nav-buttons">
+                        <a href="index.html">🏠 Inicio</a>
+                        <a href="capitulo3.html">← Anterior</a>
+                        <a href="capitulo5.html" class="primary">Siguiente →</a>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <div class="gif-container">
+                        <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExazZ2cnhvd3hlMzRpMDQzeWttMmhzczBreTJkMmVoOGtpZWxqZTFlZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ziArD8M9Bfd6ROFhHc/giphy.gif" alt="JIMIN GIF">
+                    </div>
+                    <span class="gif-label">🐥 JIMIN · BTS</span>
+
+                    <div class="badges-row">
+                        <span class="badge-tag">💻 Desarrollo</span>
+                        <span class="badge-tag highlight">💜 BTS</span>
+                        <span class="badge-tag">🔧 Herramientas</span>
+                    </div>
+
+                    <span class="renewable">✨ Compatibilidad y desarrollo en la nube</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ============================================================
+        RESUMEN
+        ============================================================ -->
+        <section class="summary-section">
+            <div class="section-header">
+                <span class="icon">📘</span>
+                <h2><span>Resumen</span> del Capítulo</h2>
+            </div>
+
+            <div class="summary-grid">
+                <div class="summary-card animate delay-1">
+                    <div class="card-header">
+                        <span class="emoji">💻</span>
+                        <strong>Desarrollo en SQL Azure</strong>
+                    </div>
+                    <p>Desarrollar para SQL Azure es similar a SQL Server, pero se debe implementar <span class="highlight">lógica de reintento</span> para manejar desconexiones por inactividad o uso excesivo de recursos.</p>
+                </div>
+
+                <div class="summary-card animate delay-2">
+                    <div class="card-header">
+                        <span class="emoji">📋</span>
+                        <strong>Compatibilidad con Transact-SQL</strong>
+                    </div>
+                    <p>SQL Azure soporta un <span class="highlight">subconjunto</span> de Transact-SQL. No admite <span class="highlight">CLR</span>, consultas distribuidas ni <span class="highlight">Service Broker</span>.</p>
+                </div>
+
+                <div class="summary-card animate delay-3">
+                    <div class="card-header">
+                        <span class="emoji">🛠️</span>
+                        <strong>Herramientas compatibles</strong>
+                    </div>
+                    <p>Se pueden usar <span class="highlight">SSMS (2008 R2+)</span>, <span class="highlight">sqlcmd</span>, <span class="highlight">bcp</span>, <span class="highlight">SSIS</span>, SMO (parcial) y <span class="highlight">Visual Studio 2010+</span>.</p>
+                </div>
+
+                <div class="summary-card animate delay-4">
+                    <div class="card-header">
+                        <span class="emoji">📊</span>
+                        <strong>Índice clúster obligatorio</strong>
+                    </div>
+                    <p>Toda tabla en SQL Azure debe tener un <span class="highlight">índice clúster</span>. Si se crea sin él, no se permitirán inserciones hasta que se cree uno.</p>
+                </div>
+
+                <div class="summary-card animate delay-5">
+                    <div class="card-header">
+                        <span class="emoji">🔐</span>
+                        <strong>Seguridad y autenticación</strong>
+                    </div>
+                    <p>SQL Azure solo soporta <span class="highlight">autenticación SQL</span>. No se admite autenticación Windows. Las conexiones deben ser <span class="highlight">cifradas</span> con validación de certificados.</p>
+                </div>
+
+                <div class="summary-card animate delay-6">
+                    <div class="card-header">
+                        <span class="emoji">⏰</span>
+                        <strong>Límites y conexiones</strong>
+                    </div>
+                    <p>Las conexiones inactivas se cierran tras <span class="highlight">30 minutos</span>. Se recomienda usar <span class="highlight">agrupación de conexiones</span> y cerrarlas siempre después de su uso.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+        SUBTEMAS
+        ============================================================ -->
+        <section class="subtopics-section">
+            <div class="section-header">
+                <span class="icon">📌</span>
+                <h2><span>Subtemas</span> del Capítulo</h2>
+            </div>
+
+            <div class="subtopics-grid">
+                <div class="subtopic-card animate delay-1" onclick="toggleCard(this)">
+                    <div class="card-header">
+                        <span class="icon">💻</span>
+                        <h4>Desarrollo en Base de datos de SQL Azure</h4>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <p>Al escribir aplicaciones para SQL Azure se pueden usar lenguajes de .NET Framework (Visual Basic, C#, C++), el proveedor de datos ADO.NET, el controlador ODBC de SQL Server Native Client y el controlador SQL Server para PHP. Se recomienda implementar <span class="highlight">lógica de reintento</span> para manejar desconexiones por condiciones como uso excesivo de recursos, consultas de ejecución prolongada o conexiones inactivas.</p>
+                        <div class="tags">
+                            <span>Reintento</span>
+                            <span>ADO.NET</span>
+                            <span>ODBC</span>
+                            <span>PHP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subtopic-card animate delay-2" onclick="toggleCard(this)">
+                    <div class="card-header">
+                        <span class="icon">📋</span>
+                        <h4>Compatibilidad con Transact-SQL</h4>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <p>SQL Azure admite un subconjunto de Transact-SQL. Las características <span class="highlight">compatibles</span> incluyen constantes, restricciones, cursores, índices, procedimientos almacenados, tablas temporales locales y transacciones. Las <span class="highlight">no compatibles</span> incluyen CLR, consultas distribuidas, Service Broker, tablas temporales globales y opciones de configuración de SQL Server.</p>
+                        <div class="tags">
+                            <span>T-SQL</span>
+                            <span>CLR</span>
+                            <span>Service Broker</span>
+                            <span>Tablas temporales</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subtopic-card animate delay-3" onclick="toggleCard(this)">
+                    <div class="card-header">
+                        <span class="icon">🛠️</span>
+                        <h4>Compatibilidad con herramientas y utilidades</h4>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <p>SQL Azure es compatible con <span class="highlight">sqlcmd</span>, <span class="highlight">SQL Server Management Studio (2008 R2+)</span>, <span class="highlight">Aplicaciones de capa de datos (DAC)</span>, <span class="highlight">Asistente para generar scripts</span>, <span class="highlight">SQL Server Integration Services</span>, <span class="highlight">bcp</span>, <span class="highlight">PowerPivot para Excel</span>, <span class="highlight">Microsoft Access 2010</span> (vía ODBC) y <span class="highlight">Asistente de migración (SSMA)</span>.</p>
+                        <div class="tags">
+                            <span>SSMS</span>
+                            <span>DAC</span>
+                            <span>SSIS</span>
+                            <span>bcp</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subtopic-card animate delay-4" onclick="toggleCard(this)">
+                    <div class="card-header">
+                        <span class="icon">📊</span>
+                        <h4>Instrucciones y limitaciones generales</h4>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <p>SQL Azure requiere <span class="highlight">índice clúster</span> en todas las tablas. La intercalación por defecto es <span class="highlight">SQL_Latin1_General_CP1_CI_AS</span>. Las conexiones inactivas se cierran tras 30 minutos. No se soportan <span class="highlight">transacciones distribuidas</span>. El límite por defecto es 150 bases de datos por servidor.</p>
+                        <div class="tags">
+                            <span>Índice clúster</span>
+                            <span>Intercalación</span>
+                            <span>Conexiones</span>
+                            <span>Límites</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subtopic-card animate delay-5" onclick="toggleCard(this)">
+                    <div class="card-header">
+                        <span class="icon">🔐</span>
+                        <h4>Instrucciones y limitaciones de seguridad</h4>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <p>SQL Azure solo soporta <span class="highlight">autenticación SQL</span>, no autenticación Windows. Las conexiones deben ser cifradas con <span class="highlight">SSL</span> y se recomienda validar certificados (<span class="highlight">Encrypt=True</span>, <span class="highlight">TrustServerCertificate=False</span>). El firewall bloquea todo acceso por defecto.</p>
+                        <div class="tags">
+                            <span>Autenticación SQL</span>
+                            <span>SSL</span>
+                            <span>Encrypt</span>
+                            <span>Firewall</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subtopic-card animate delay-6" onclick="toggleCard(this)">
+                    <div class="card-header">
+                        <span class="icon">🚫</span>
+                        <h4>Limitaciones de características de SQL Server</h4>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <p>SQL Azure no soporta características como <span class="highlight">CLR</span>, <span class="highlight">replicación</span>, <span class="highlight">Service Broker</span>, <span class="highlight">copias de seguridad/restauración</span>, <span class="highlight">particionamiento de tablas</span>, <span class="highlight">compresión de datos</span>, <span class="highlight">búsqueda de texto completo</span> y <span class="highlight">Agente SQL Server</span>.</p>
+                        <div class="tags">
+                            <span>CLR</span>
+                            <span>Replicación</span>
+                            <span>Backup/Restore</span>
+                            <span>Agente SQL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subtopic-card animate delay-7" onclick="toggleCard(this)">
+                    <div class="card-header">
+                        <span class="icon">🔗</span>
+                        <h4>Compatibilidad con controladores y bibliotecas</h4>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <p>SQL Azure es compatible con <span class="highlight">ADO.NET</span>, <span class="highlight">Entity Framework</span>, <span class="highlight">ODBC</span> (SQL Server Native Client 2008 R2+), <span class="highlight">PHP</span> (SQL Server Driver 1.1+) y <span class="highlight">JDBC</span> (versión 3.0+). No se admite <span class="highlight">OLE DB</span>. El protocolo TDS debe ser versión <span class="highlight">7.3 o superior</span>.</p>
+                        <div class="tags">
+                            <span>ADO.NET</span>
+                            <span>Entity Framework</span>
+                            <span>JDBC</span>
+                            <span>OLE DB</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subtopic-card animate delay-8" onclick="toggleCard(this)">
+                    <div class="card-header">
+                        <span class="icon">📦</span>
+                        <h4>Compatibilidad con la migración de datos</h4>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="card-body">
+                        <p>Para migrar datos se puede usar <span class="highlight">SQL Server Integration Services (SSIS)</span>, la utilidad <span class="highlight">bcp</span>, la clase <span class="highlight">SqlBulkCopy</span> de .NET o scripts con instrucciones INSERT. No se admite <span class="highlight">RESTORE</span> ni <span class="highlight">ATTACH DATABASE</span>.</p>
+                        <div class="tags">
+                            <span>SSIS</span>
+                            <span>bcp</span>
+                            <span>SqlBulkCopy</span>
+                            <span>RESTORE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+        CUESTIONARIO - 20 PREGUNTAS
+        ============================================================ -->
+        <section class="quiz-section" id="quiz">
+            <div class="quiz-header">
+                <div>
+                    <h2>🧠 <span>Pon a prueba</span> tus conocimientos</h2>
+                </div>
+                <span class="badge-quiz">💜 20 preguntas</span>
+            </div>
+
+            <div class="quiz-stats">
+                <div class="stat-item">
+                    📝 <span class="num" id="qCounter">0</span> / 20 respondidas
+                </div>
+                <div class="quiz-progress">
+                    <span>Progreso</span>
+                    <div class="bar"><div class="bar-fill" id="progressFill"></div></div>
+                    <span id="scoreCounter">✅ 0 correctas</span>
+                </div>
+            </div>
+
+            <div id="questionsContainer"></div>
+
+            <div id="resultContainer" style="display:none;">
+                <div class="result-box">
+                    <div class="stars" id="resultStars">⭐⭐⭐</div>
+                    <div class="score">🎯 <span id="finalScore">0</span> / 20</div>
+                    <div class="message" id="resultMessage">¡Excelente trabajo! Dominas el desarrollo en SQL Azure.</div>
+                    <button class="btn-restart" onclick="reiniciarQuiz()">🔄 Reintentar cuestionario</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================
+        FOOTER
+        ============================================================ -->
+        <footer class="footer">
+            💜 Infografía basada en el libro <strong>"Microsoft SQL Azure"</strong> de María Pérez Marqués<br>
+            Diseño con temática BTS · Capítulo 4 · JIMIN
+        </footer>
+    </div>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        // ============================================================
+        // FUNCIÓN PARA EXPANDIR/COLAPSAR TARJETAS
+        // ============================================================
+        function toggleCard(element) {
+            element.classList.toggle('active');
+        }
+
+        // ============================================================
+        // PREGUNTAS DEL CAPÍTULO 4
+        // ============================================================
+        const preguntas = [
+            { pregunta: "¿Qué se recomienda implementar en aplicaciones SQL Azure?", opciones: ["Lógica de reintento", "Esperas manuales", "Reinicios programados", "Ignorar errores"], respuesta: 0 },
+            { pregunta: "¿Qué característica NO es compatible con SQL Azure?", opciones: ["Índices", "Procedimientos almacenados", "CLR", "Transacciones"], respuesta: 2 },
+            { pregunta: "¿Qué tipo de autenticación soporta SQL Azure?", opciones: ["Windows", "SQL", "Ambas", "Certificados"], respuesta: 1 },
+            { pregunta: "¿Qué herramienta NO es compatible con SQL Azure?", opciones: ["sqlcmd", "bcp", "osql", "SSMS 2008 R2+"], respuesta: 2 },
+            { pregunta: "¿Qué es obligatorio en todas las tablas de SQL Azure?", opciones: ["Índice clúster", "Índice no clúster", "Clave primaria", "Restricción CHECK"], respuesta: 0 },
+            { pregunta: "¿Cuál es la intercalación por defecto en SQL Azure?", opciones: ["Latin1_General_CI_AS", "SQL_Latin1_General_CP1_CI_AS", "English_United_States_1252", "Latin1_General_CS_AS"], respuesta: 1 },
+            { pregunta: "¿Qué sucede con una sesión inactiva en SQL Azure?", opciones: ["Nunca se cierra", "Se cierra tras 30 minutos", "Se cierra tras 1 hora", "Se cierra tras 24 horas"], respuesta: 1 },
+            { pregunta: "¿Qué límite de bases de datos tiene SQL Azure por servidor?", opciones: ["50", "100", "150", "200"], respuesta: 2 },
+            { pregunta: "¿Qué tipo de transacciones NO soporta SQL Azure?", opciones: ["Transacciones locales", "Transacciones distribuidas", "Transacciones anidadas", "Transacciones con punto de guardado"], respuesta: 1 },
+            { pregunta: "¿Qué controlador NO es compatible con SQL Azure?", opciones: ["ADO.NET", "JDBC", "ODBC", "OLE DB"], respuesta: 3 },
+            { pregunta: "¿Qué opción de conexión se recomienda para cifrar la conexión?", opciones: ["Encrypt=True", "Encrypt=False", "SSL=True", "Secure=True"], respuesta: 0 },
+            { pregunta: "¿Qué característica de SQL Server 2008 NO es compatible?", opciones: ["Compresión de datos", "Eventos extendidos", "Captura de datos modificados", "Todas las anteriores"], respuesta: 3 },
+            { pregunta: "¿Qué utilidad se usa para copias masivas de datos?", opciones: ["sqlcmd", "bcp", "osql", "dta"], respuesta: 1 },
+            { pregunta: "¿Qué clase de .NET se usa para copias masivas de datos?", opciones: ["SqlBulkCopy", "SqlCopy", "BulkInsert", "DataTransfer"], respuesta: 0 },
+            { pregunta: "¿Qué NO se puede usar para migrar datos a SQL Azure?", opciones: ["SSIS", "bcp", "RESTORE", "SqlBulkCopy"], respuesta: 2 },
+            { pregunta: "¿Qué versión de SSMS se necesita para SQL Azure?", opciones: ["2005", "2008", "2008 R2+", "2012+"], respuesta: 2 },
+            { pregunta: "¿Qué protocolo TDS se necesita para SQL Azure?", opciones: ["7.0", "7.1", "7.3+", "8.0"], respuesta: 2 },
+            { pregunta: "¿Qué tipo de tablas temporales NO soporta SQL Azure?", opciones: ["Locales", "Globales", "Ambas", "Ninguna"], respuesta: 1 },
+            { pregunta: "¿Qué servicio de SQL Server NO está disponible en SQL Azure?", opciones: ["SQL Server Integration Services", "SQL Server Analysis Services", "SQL Server Reporting Services", "Service Broker"], respuesta: 3 },
+            { pregunta: "¿Qué recomendación de seguridad se menciona para las aplicaciones?", opciones: ["Usar consultas parametrizadas", "Usar consultas dinámicas", "Deshabilitar el firewall", "Usar autenticación Windows"], respuesta: 0 }
+        ];
+
+        let respuestasUsuario = [];
+        let quizFinalizado = false;
+
+        const LETRAS = ['A', 'B', 'C', 'D'];
+
+        function renderizarQuiz() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            respuestasUsuario = new Array(preguntas.length).fill(null);
+            quizFinalizado = false;
+            document.getElementById('resultContainer').style.display = 'none';
+
+            preguntas.forEach((p, idx) => {
+                const div = document.createElement('div');
+                div.className = 'question';
+                div.id = `q${idx}`;
+
+                div.innerHTML = `
+                    <div class="q-text">
+                        <span class="num">${idx + 1}</span>
+                        ${p.pregunta}
+                    </div>
+                    <div class="options" id="opciones${idx}">
+                        ${p.opciones.map((opt, oi) => `
+                            <button data-idx="${idx}" data-opt="${oi}" onclick="seleccionarRespuesta(${idx}, ${oi})">
+                                <span class="letter">${LETRAS[oi]}</span>
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="feedback${idx}"></div>
+                `;
+                container.appendChild(div);
+            });
+
+            actualizarProgreso();
+        }
+
+        function seleccionarRespuesta(qIdx, optIdx) {
+            if (quizFinalizado) return;
+            if (respuestasUsuario[qIdx] !== null) return;
+
+            respuestasUsuario[qIdx] = optIdx;
+            const p = preguntas[qIdx];
+            const esCorrecta = (optIdx === p.respuesta);
+
+            const questionDiv = document.getElementById(`q${qIdx}`);
+            const feedbackDiv = document.getElementById(`feedback${qIdx}`);
+            const botones = document.querySelectorAll(`#opciones${qIdx} button`);
+
+            botones.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === p.respuesta) btn.classList.add('selected-correct');
+                if (i === optIdx && !esCorrecta) btn.classList.add('selected-incorrect');
+            });
+
+            questionDiv.classList.add(esCorrecta ? 'correct' : 'incorrect');
+            feedbackDiv.innerHTML = `<div class="feedback ${esCorrecta ? 'correct' : 'incorrect'}">
+                ${esCorrecta ? '✅ ¡Correcto!' : '❌ Incorrecto. La respuesta correcta era: ' + LETRAS[p.respuesta]}
+            </div>`;
+
+            actualizarProgreso();
+
+            if (respuestasUsuario.every(r => r !== null)) {
+                quizFinalizado = true;
+                setTimeout(mostrarResultado, 600);
+            }
+        }
+
+        function actualizarProgreso() {
+            const respondidas = respuestasUsuario.filter(r => r !== null).length;
+            const total = preguntas.length;
+            document.getElementById('qCounter').textContent = respondidas;
+            document.getElementById('progressFill').style.width = `${(respondidas / total) * 100}%`;
+            const correctas = respuestasUsuario.filter((r, i) => r === preguntas[i].respuesta).length;
+            document.getElementById('scoreCounter').textContent = `✅ ${correctas} correctas`;
+        }
+
+        function mostrarResultado() {
+            const correctas = respuestasUsuario.filter((r, i) => r === preguntas[i].respuesta).length;
+            const total = preguntas.length;
+
+            document.getElementById('finalScore').textContent = correctas;
+
+            const mensajes = [
+                { msg: '😢 ¡Sigue practicando! JIMIN cree en ti.', stars: '⭐' },
+                { msg: '📖 ¡Buen intento! Revisa el resumen del capítulo.', stars: '⭐⭐' },
+                { msg: '👍 ¡Bien! Tienes una buena base sobre desarrollo.', stars: '⭐⭐⭐' },
+                { msg: '🌟 ¡Excelente! Dominas el desarrollo en SQL Azure.', stars: '⭐⭐⭐⭐' },
+                { msg: '💜 ¡PERFECTO! Eres un verdadero experto en desarrollo. ¡JIMIN está orgulloso!', stars: '⭐⭐⭐⭐⭐' }
+            ];
+            const idxMsg = Math.min(Math.floor(correctas / 5), mensajes.length - 1);
+            document.getElementById('resultMessage').textContent = mensajes[idxMsg].msg;
+            document.getElementById('resultStars').textContent = mensajes[idxMsg].stars;
+
+            document.getElementById('resultContainer').style.display = 'block';
+        }
+
+        function reiniciarQuiz() {
+            renderizarQuiz();
+            window.scrollTo({ top: document.getElementById('quiz').offsetTop - 20, behavior: 'smooth' });
+        }
+
+        renderizarQuiz();
+    </script>
+
+</body>
+</html>

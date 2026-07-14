@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Azure x BTS - Parte 1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================================
+                   RESET Y BASE
+                   ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #1a1a2e;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ============================================================
+                   PÁGINA DE INICIO - FULL SCREEN
+                   ============================================================ */
+        .landing {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            z-index: 1000;
+            transition: all 0.8s cubic-bezier(0.77, 0, 0.18, 1);
+            overflow: hidden;
+        }
+
+        .landing.hidden {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Partículas de fondo */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(179, 157, 219, 0.15);
+            animation: floatParticle linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Contenido del landing */
+        .landing-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 40px 20px;
+            max-width: 700px;
+            width: 100%;
+        }
+
+        .landing-content .logo-icon {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .landing-content h1 {
+            font-size: 3.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #B39DDB, #FF8A80, #FFD54F);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+            line-height: 1.1;
+            margin-bottom: 8px;
+        }
+
+        .landing-content .subtitle {
+            font-size: 1.2rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+        }
+
+        .landing-content .gif-container {
+            margin: 20px auto;
+            max-width: 400px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .landing-content .gif-container img {
+            width: 100%;
+            display: block;
+        }
+
+        .landing-content .tagline {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin: 16px 0 30px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .landing-content .tagline strong {
+            color: #B39DDB;
+            font-weight: 600;
+        }
+
+        /* BOTÓN PRINCIPAL */
+        .btn-explore {
+            display: inline-block;
+            padding: 16px 50px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, #B39DDB, #7B1FA2);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 30px rgba(179, 157, 219, 0.3);
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-explore::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.6s ease;
+        }
+
+        .btn-explore:hover::before {
+            left: 100%;
+        }
+
+        .btn-explore:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 40px rgba(179, 157, 219, 0.5);
+        }
+
+        .btn-explore:active {
+            transform: scale(0.97);
+        }
+
+        .landing-content .badge-part {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 6px 24px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 30px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* ============================================================
+                   SECCIÓN DE CAPÍTULOS
+                   ============================================================ */
+        .chapters-section {
+            padding: 80px 20px 50px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #F8EDFF 0%, #FFE4E1 50%, #E0F7FA 100%);
+            display: none;
+        }
+
+        .chapters-section.visible {
+            display: block;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chapters-header {
+            text-align: center;
+            padding: 30px 20px 40px;
+        }
+
+        .chapters-header h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #2C3E50;
+            margin-bottom: 4px;
+        }
+
+        .chapters-header h2 span {
+            background: linear-gradient(135deg, #B39DDB, #FF8A80);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .chapters-header p {
+            color: #7F8C8D;
+            font-size: 1rem;
+            font-weight: 300;
+        }
+
+        .chapters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .chapter-card {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 20px;
+            padding: 24px 20px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: all 0.4s ease;
+            text-decoration: none;
+            color: inherit;
+            border: 2px solid transparent;
+            backdrop-filter: blur(5px);
+            display: block;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chapter-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #B39DDB, #FF8A80);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .chapter-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .chapter-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+            border-color: #B39DDB40;
+        }
+
+        .chapter-card .member-img {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 12px;
+            border: 3px solid #E8E0F0;
+            transition: all 0.3s ease;
+        }
+
+        .chapter-card:hover .member-img {
+            border-color: #B39DDB;
+            transform: scale(1.05);
+        }
+
+        .chapter-card .chapter-num {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #B39DDB;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .chapter-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2C3E50;
+            margin: 4px 0 3px;
+        }
+
+        .chapter-card .member-name {
+            font-size: 0.8rem;
+            color: #7F8C8D;
+            font-weight: 400;
+        }
+
+        .chapter-card .badge {
+            display: inline-block;
+            background: #F3E5F5;
+            color: #7B1FA2;
+            font-size: 0.65rem;
+            padding: 2px 14px;
+            border-radius: 20px;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .chapter-card .card-icon {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        /* Sección de navegación entre partes */
+        .part-divider {
+            text-align: center;
+            padding: 30px 0 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .part-divider span {
+            display: inline-block;
+            padding: 6px 30px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #7F8C8D;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-back-top {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 24px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 2px solid #B39DDB40;
+            border-radius: 30px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #2C3E50;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-back-top:hover {
+            background: #B39DDB;
+            color: white;
+            border-color: #B39DDB;
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px 20px 20px;
+            color: #9E9E9E;
+            font-size: 0.75rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer strong {
+            color: #7F8C8D;
+        }
+
+        /* ============================================================
+                   RESPONSIVE
+                   ============================================================ */
+        @media (max-width: 768px) {
+            .landing-content h1 {
+                font-size: 2.5rem;
+            }
+            .landing-content .subtitle {
+                font-size: 1rem;
+                letter-spacing: 2px;
+            }
+            .landing-content .gif-container {
+                max-width: 280px;
+            }
+            .btn-explore {
+                padding: 14px 36px;
+                font-size: 1rem;
+            }
+            .chapters-header h2 {
+                font-size: 1.8rem;
+            }
+            .chapters-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+            .chapter-card {
+                padding: 18px 14px;
+            }
+            .chapter-card .member-img {
+                width: 56px;
+                height: 56px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .landing-content h1 {
+                font-size: 1.8rem;
+            }
+            .landing-content .gif-container {
+                max-width: 200px;
+            }
+            .chapters-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+            .chapter-card h3 {
+                font-size: 0.8rem;
+            }
+            .chapter-card .member-img {
+                width: 44px;
+                height: 44px;
+            }
+            .chapter-card .badge {
+                font-size: 0.55rem;
+                padding: 1px 10px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .chapters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    LANDING PAGE - FULL SCREEN
+    ============================================================ -->
+    <section class="landing" id="landingPage">
+        <!-- Partículas de fondo -->
+        <div class="particles" id="particlesContainer"></div>
+
+        <div class="landing-content">
+            <div class="logo-icon">💜</div>
+            <h1>SQL Azure x BTS</h1>
+            <p class="subtitle">Infografías interactivas</p>
+
+            <div class="gif-container">
+                <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExeTN5dmo4bTJsMzRoYXRob2JjMHBzYXAzNHgycnc4Y21xYWc0dzZvMCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/kDXxjwpazm9b2LzOMc/giphy.gif" alt="BTS">
+            </div>
+
+            <p class="tagline">
+                ¡Aprendiendo <strong>SQL Azure</strong> con la energía de <strong>BTS</strong>!
+            </p>
+
+            <button class="btn-explore" onclick="explorarCapítulos()">
+                ✨ EXPLORAR CAPÍTULOS
+            </button>
+
+            <div class="badge-part">🎯 5 Capítulos · 100 Preguntas · BTS</div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+    SECCIÓN DE CAPÍTULOS
+    ============================================================ -->
+    <section class="chapters-section" id="chaptersSection">
+
+        <div class="chapters-header">
+            <h2>📚 <span>Capítulos 1 al 5</span></h2>
+            <p>"Microsoft SQL Azure" · María Pérez Marqués</p>
+            <button class="btn-back-top" onclick="volverInicio()">⬆ Volver al inicio</button>
+        </div>
+
+        <div class="part-divider">
+            <span>💜 Parte 1 · Capítulos 1 al 5</span>
+        </div>
+
+        <div class="chapters-grid">
+            <!-- Capítulo 1: RM -->
+            <a href="capitulo1.html" class="chapter-card" style="border-color: #B39DDB40;">
+                <div class="card-icon">🌐</div>
+                <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExeHJ6ZWhqYXhtZjl5NXB5dDVjMDZ5YWowb3M3MzlmYnVkZXd3bjVwNSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/09yKShw2QLe4xzg0q6/giphy.gif" alt="RM" class="member-img">
+                <div class="chapter-num">Capítulo 1</div>
+                <h3>Conceptos de SQL Azure</h3>
+                <div class="member-name">💜 RM · Líder</div>
+                <span class="badge">Conceptos generales</span>
+            </a>
+
+            <!-- Capítulo 2: SUGA -->
+            <a href="capitulo2.html" class="chapter-card" style="border-color: #4DB6AC40;">
+                <div class="card-icon">🔐</div>
+                <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExMHNraXR5Yno1bmhhamRpenp6cjBrdG1wZWRrZndjeW1jNzZ3azlrNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/GXj7ncA3Txn6E/giphy.gif" alt="SUGA" class="member-img">
+                <div class="chapter-num">Capítulo 2</div>
+                <h3>Administrar BD e Inicios</h3>
+                <div class="member-name">💜 SUGA · Administración</div>
+                <span class="badge">Seguridad · Migración</span>
+            </a>
+
+            <!-- Capítulo 3: j-hope -->
+            <a href="capitulo3.html" class="chapter-card" style="border-color: #FF8A8040;">
+                <div class="card-icon">📊</div>
+                <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExdGRidGI0a3Vyd21hNDJhY3p6NnU0dHV3aHg0emwzcjd4emJtMWJmaSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Z6POKNooyzEEalwCIG/giphy.gif" alt="j-hope" class="member-img">
+                <div class="chapter-num">Capítulo 3</div>
+                <h3>Copiar y Supervisar</h3>
+                <div class="member-name">💜 j-hope · Dinamismo</div>
+                <span class="badge">Copia · Firewall</span>
+            </a>
+
+            <!-- Capítulo 4: JIMIN -->
+            <a href="capitulo4.html" class="chapter-card" style="border-color: #CE93D840;">
+                <div class="card-icon">💻</div>
+                <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExazZ2cnhvd3hlMzRpMDQzeWttMmhzczBreTJkMmVoOGtpZWxqZTFlZiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/ziArD8M9Bfd6ROFhHc/giphy.gif" alt="JIMIN" class="member-img">
+                <div class="chapter-num">Capítulo 4</div>
+                <h3>Desarrollo</h3>
+                <div class="member-name">💜 JIMIN · Desarrollo</div>
+                <span class="badge">Compatibilidad</span>
+            </a>
+
+            <!-- Capítulo 5: V -->
+            <a href="capitulo5.html" class="chapter-card" style="border-color: #FFD54F40;">
+                <div class="card-icon">🔗</div>
+                <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExY3NwZ2xzMTNvbHFydGNjc2ZpaGI5cnBrZ3ozN2xpOWVxYTdtaTM3OCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/2kWl78WJFREVw3p0AR/giphy.gif" alt="V" class="member-img">
+                <div class="chapter-num">Capítulo 5</div>
+                <h3>Conectar con SQL Azure</h3>
+                <div class="member-name">💜 V · Estilo</div>
+                <span class="badge">Conexiones</span>
+            </a>
+        </div>
+
+        <div class="footer">
+            💜 Infografías basadas en el libro <strong>"Microsoft SQL Azure"</strong> de María Pérez Marqués<br>
+            Diseño con temática BTS · Capítulos 1 al 5 · Parte 1
+        </div>
+    </section>
+
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
+    <script>
+        // ============================================================
+        // PARTÍCULAS DE FONDO
+        // ============================================================
+        function crearParticulas() {
+            const container = document.getElementById('particlesContainer');
+            const colores = ['#B39DDB', '#FF8A80', '#FFD54F', '#81C784', '#4DB6AC', '#CE93D8'];
+            for (let i = 0; i < 25; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random() * 8 + 4;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.background = colores[Math.floor(Math.random() * colores.length)] + '40';
+                p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+                p.style.animationDelay = (Math.random() * 15) + 's';
+                container.appendChild(p);
+            }
+        }
+        crearParticulas();
+
+        // ============================================================
+        // FUNCIONES DE NAVEGACIÓN
+        // ============================================================
+        function explorarCapítulos() {
+            const landing = document.getElementById('landingPage');
+            const chapters = document.getElementById('chaptersSection');
+
+            landing.classList.add('hidden');
+
+            setTimeout(() => {
+                chapters.style.display = 'block';
+                setTimeout(() => {
+                    chapters.classList.add('visible');
+                    chapters.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            }, 400);
+        }
+
+        function volverInicio() {
+            const landing = document.getElementById('landingPage');
+            const chapters = document.getElementById('chaptersSection');
+
+            chapters.classList.remove('visible');
+            chapters.style.display = 'none';
+
+            landing.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const chapters = document.getElementById('chaptersSection');
+                if (chapters.style.display !== 'none' && chapters.classList.contains('visible')) {
+                    volverInicio();
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
